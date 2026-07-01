@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S. Narmadha Devi — AI Timetable Generator | Academic Portfolio</title>
+<meta name="description" content="Academic mini-project portfolio of S. Narmadha Devi, B.Tech IT — AI Timetable Generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1120;
+    --bg-soft:#111928;
+    --panel:rgba(17,25,40,0.72);
+    --rule:rgba(148,163,184,0.16);
+    --paper:#F7F3E9;
+    --paper-ink:#171310;
+    --paper-rule:#D9CFB8;
+    --primary:#38BDF8;
+    --secondary:#8B5CF6;
+    --accent:#FBBF24;
+    --text:#F5F7FA;
+    --text-dim:#8D97A8;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Sora', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-weight:300;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(56,189,248,0.10), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(139,92,246,0.12), transparent 42%);
+  }
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+
+  /* ---- Top nav styled like period tabs ---- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,17,32,0.85);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--rule);
+  }
+  .navrow{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px; max-width:1120px; margin:0 auto;
+  }
+  .brand{
+    font-family:var(--font-display); font-weight:700; font-size:15px; letter-spacing:.4px;
+  }
+  .brand span{color:var(--primary);}
+  .periods{display:flex; gap:2px; font-family:var(--font-mono); font-size:11.5px;}
+  .periods a{
+    display:flex; flex-direction:column; align-items:center; gap:1px;
+    padding:6px 14px; border-radius:8px; color:var(--text-dim);
+    text-decoration:none; transition:.2s ease;
+    border:1px solid transparent;
+  }
+  .periods a b{color:var(--primary); font-size:10px; letter-spacing:1px;}
+  .periods a:hover{color:var(--text); border-color:var(--rule); background:var(--bg-soft);}
+  @media (max-width:720px){ .periods{display:none;} }
+
+  /* ---- Hero ---- */
+  .hero{padding:90px 0 60px; position:relative;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px;
+    letter-spacing:1.5px; color:var(--primary); text-transform:uppercase;
+    border:1px solid var(--rule); padding:6px 14px; border-radius:999px; background:var(--panel);
+  }
+  .hero h1{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(30px,5vw,50px);
+    margin:20px 0 14px; letter-spacing:-.5px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.lede{color:var(--text-dim); max-width:560px; font-size:16px;}
+
+  .hero-grid{
+    display:grid; grid-template-columns:1.1fr .9fr; gap:36px; align-items:start; margin-top:48px;
+  }
+  @media (max-width:860px){ .hero-grid{grid-template-columns:1fr;} }
+
+  /* Ledger card — the signature element, echoes the real college timetable sheet */
+  .ledger{
+    background:var(--paper); color:var(--paper-ink);
+    border-radius:6px; padding:0; overflow:hidden;
+    box-shadow:0 30px 60px -25px rgba(0,0,0,.6);
+    transform:rotate(-.6deg);
+  }
+  .ledger-head{
+    padding:16px 22px 12px; border-bottom:1px solid var(--paper-rule);
+    font-family:var(--font-mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#8a7f66; display:flex; justify-content:space-between;
+  }
+  .ledger-row{
+    display:grid; grid-template-columns:120px 1fr;
+    border-bottom:1px solid var(--paper-rule);
+  }
+  .ledger-row:last-child{border-bottom:none;}
+  .ledger-row .k{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:1px; color:#8a7f66;
+    padding:14px 16px; border-right:1px solid var(--paper-rule);
+  }
+  .ledger-row .v{
+    padding:14px 16px; font-family:var(--font-display); font-weight:600; font-size:15px;
+  }
+  .ledger-foot{
+    padding:14px 22px; background:#EFE8D6; font-family:var(--font-mono); font-size:11px;
+    color:#6b6350; letter-spacing:.5px;
+  }
+
+  .hero-side{display:flex; flex-direction:column; gap:16px;}
+  .hero-note{
+    background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:20px;
+    font-size:14px; color:var(--text-dim);
+  }
+  .hero-note b{color:var(--text); font-family:var(--font-display); font-weight:600; font-size:13px; display:block; margin-bottom:6px;}
+  .btnrow{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;}
+  .btn{
+    font-family:var(--font-mono); font-size:12.5px; letter-spacing:.4px; text-decoration:none;
+    padding:11px 18px; border-radius:9px; display:inline-flex; align-items:center; gap:8px;
+    transition:.2s ease; border:1px solid transparent;
+  }
+  .btn.primary{background:linear-gradient(135deg,var(--primary),var(--secondary)); color:#0B1120; font-weight:600;}
+  .btn.primary:hover{filter:brightness(1.08);}
+  .btn.ghost{border-color:var(--rule); color:var(--text);}
+  .btn.ghost:hover{background:var(--bg-soft); border-color:var(--primary);}
+
+  /* ---- Sections shared ---- */
+  section{padding:70px 0;}
+  .sec-label{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:10px;
+  }
+  .sec-label .line{height:1px; width:40px; background:var(--rule);}
+  h2.sec-title{font-family:var(--font-display); font-weight:700; font-size:clamp(22px,3vw,32px); margin-bottom:20px;}
+
+  /* About */
+  .about-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:26px;}
+  @media (max-width:720px){ .about-grid{grid-template-columns:1fr;} }
+  .about-card{
+    background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:20px;
+  }
+  .about-card .tag{font-family:var(--font-mono); font-size:11px; color:var(--primary); letter-spacing:1px;}
+  .about-card h3{font-family:var(--font-display); font-size:16px; margin:8px 0 6px;}
+  .about-card p{color:var(--text-dim); font-size:13.5px;}
+
+  /* Project / period card */
+  .period-card{
+    background:var(--panel); border:1px solid var(--rule); border-radius:16px; overflow:hidden;
+    margin-top:26px;
+  }
+  .period-card .band{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    padding:16px 26px; background:var(--bg-soft); border-bottom:1px solid var(--rule);
+    font-family:var(--font-mono); font-size:12px; color:var(--text-dim);
+  }
+  .period-card .band .slot{color:var(--accent); font-weight:600;}
+  .period-body{padding:28px 26px 30px;}
+  .period-body h3{font-family:var(--font-display); font-size:24px; margin-bottom:12px;}
+  .period-body p{color:var(--text-dim); font-size:15px; max-width:760px;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 24px;}
+  .chip{
+    font-family:var(--font-mono); font-size:12px; padding:7px 12px; border-radius:8px;
+    background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); color:var(--primary);
+  }
+
+  .demo-frame-wrap{
+    border:1px solid var(--rule); border-radius:12px; overflow:hidden; margin-top:6px;
+    background:#000;
+  }
+  .demo-frame-wrap .frame-bar{
+    display:flex; align-items:center; gap:6px; padding:10px 14px; background:var(--bg-soft);
+    border-bottom:1px solid var(--rule); font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+  }
+  .dot{width:8px; height:8px; border-radius:50%;}
+  .dot.r{background:#F87171;} .dot.y{background:#FBBF24;} .dot.g{background:#34D399;}
+  iframe.demo{width:100%; height:520px; border:none; display:block; background:#0B1120;}
+
+  .sample-shot{margin-top:18px;}
+  .sample-shot img{width:100%; border-radius:10px; border:1px solid var(--rule); display:block;}
+  .sample-shot .cap{font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); margin-top:8px;}
+
+  /* Stack */
+  .stack-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:26px;}
+  @media (max-width:860px){ .stack-grid{grid-template-columns:repeat(2,1fr);} }
+  .stack-item{
+    border:1px solid var(--rule); border-radius:12px; padding:18px 14px; text-align:center;
+    background:var(--panel);
+  }
+  .stack-item .code{
+    font-family:var(--font-mono); font-size:11px; color:var(--accent); letter-spacing:1px; margin-bottom:8px;
+  }
+  .stack-item .name{font-family:var(--font-display); font-weight:600; font-size:14px;}
+
+  /* Footer / contact */
+  footer{padding:60px 0 40px; border-top:1px solid var(--rule); margin-top:20px;}
+  .foot-grid{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;}
+  .foot-title{font-family:var(--font-display); font-weight:700; font-size:22px;}
+  .foot-links{display:flex; gap:14px; font-family:var(--font-mono); font-size:12.5px;}
+  .foot-links a{text-decoration:none; color:var(--text-dim); border-bottom:1px solid transparent;}
+  .foot-links a:hover{color:var(--primary); border-color:var(--primary);}
+  .foot-copy{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-top:30px;}
+
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  :focus-visible{outline:2px solid var(--primary); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="navrow">
+    <div class="brand">S. Narmadha<span>Devi</span></div>
+    <nav class="periods">
+      <a href="#about"><b>I</b>ABOUT</a>
+      <a href="#project"><b>II</b>PROJECT</a>
+      <a href="#stack"><b>III</b>STACK</a>
+      <a href="#contact"><b>IV</b>CONTACT</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" id="top">
+    <span class="eyebrow">B.Tech · Information Technology · III Year</span>
+    <h1>Scheduling smarter,<br><em>one period at a time.</em></h1>
+    <p class="lede">Academic mini-project portfolio built around the <strong>AI Timetable Generator</strong> — a scheduling tool that turns subjects, hours and priorities into a clean, optimised weekly plan.</p>
+
+    <div class="hero-grid">
+      <div class="ledger">
+        <div class="ledger-head"><span>Student Ledger</span><span>Odd Sem · 2026-27</span></div>
+        <div class="ledger-row"><div class="k">NAME</div><div class="v">S. Narmadha Devi</div></div>
+        <div class="ledger-row"><div class="k">YEAR</div><div class="v">III Year</div></div>
+        <div class="ledger-row"><div class="k">DEGREE</div><div class="v">B.Tech / Information Technology</div></div>
+        <div class="ledger-row"><div class="k">PROJECT</div><div class="v">AI Timetable Generator</div></div>
+        <div class="ledger-foot">Mini Project III · Sree Sakthi Engineering College</div>
+      </div>
+
+      <div class="hero-side">
+        <div class="hero-note">
+          <b>What's inside</b>
+          A working timetable-generation tool, the tech stack behind it, and a live, in-browser demo — all in one place, ready to share as a GitHub Pages link.
+        </div>
+        <div class="btnrow">
+          <a class="btn primary" href="#project">View Project ↓</a>
+          <a class="btn ghost" href="projects/ai-timetable-generator.html" target="_blank" rel="noopener">Open Live Demo ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-label"><span class="line"></span>PERIOD I — ABOUT</div>
+    <h2 class="sec-title">A quick introduction</h2>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="tag">WHO</div>
+        <h3>S. Narmadha Devi</h3>
+        <p>Third-year B.Tech Information Technology student, Sree Sakthi Engineering College (Autonomous).</p>
+      </div>
+      <div class="about-card">
+        <div class="tag">WHAT</div>
+        <h3>AI Timetable Generator</h3>
+        <p>A browser-based tool that auto-generates optimised, conflict-free timetables from subjects, hours and priorities.</p>
+      </div>
+      <div class="about-card">
+        <div class="tag">WHY</div>
+        <h3>Time, managed well</h3>
+        <p>Built to help students and professionals plan balanced days and cut down manual scheduling effort.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="sec-label"><span class="line"></span>PERIOD II — FEATURED PROJECT</div>
+    <h2 class="sec-title">AI Timetable Generator</h2>
+
+    <div class="period-card">
+      <div class="band">
+        <span>Mini Project III <span class="slot">· CC2 LAB</span></span>
+        <span>Status: <span class="slot">Completed</span></span>
+      </div>
+      <div class="period-body">
+        <h3>Turning preferences into a schedule</h3>
+        <p>The AI Timetable Generator is an intelligent scheduling system that automatically creates optimised timetables based on user preferences, available time, subjects, and priorities. It helps students and professionals manage their time efficiently, improve productivity, and maintain a balanced daily routine through smart schedule generation.</p>
+
+        <div class="chips">
+          <span class="chip">HTML5</span>
+          <span class="chip">CSS3</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">VS Code</span>
+          <span class="chip">Git &amp; GitHub</span>
+        </div>
+
+        <div class="btnrow" style="margin-bottom:26px;">
+          <a class="btn primary" href="projects/ai-timetable-generator.html" target="_blank" rel="noopener">Open Live Demo ↗</a>
+          <a class="btn ghost" href="https://github.com/" target="_blank" rel="noopener">View Code on GitHub ↗</a>
+        </div>
+
+        <div class="demo-frame-wrap">
+          <div class="frame-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>&nbsp; projects/ai-timetable-generator.html</div>
+          <iframe class="demo" src="projects/ai-timetable-generator.html" title="AI Timetable Generator live demo" loading="lazy"></iframe>
+        </div>
+
+        <div class="sample-shot">
+          <img src="assets/timetable-sample.jpg" alt="Sample timetable generated for BTech IT, III/V, Odd Semester 2026-2027">
+          <div class="cap">Fig. 1 — Sample timetable produced for BTech/IT, Year/Semester III/V.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="sec-label"><span class="line"></span>PERIOD III — TOOLS &amp; TECHNOLOGIES</div>
+    <h2 class="sec-title">Built with</h2>
+    <div class="stack-grid">
+      <div class="stack-item"><div class="code">01</div><div class="name">HTML5</div></div>
+      <div class="stack-item"><div class="code">02</div><div class="name">CSS3</div></div>
+      <div class="stack-item"><div class="code">03</div><div class="name">JavaScript</div></div>
+      <div class="stack-item"><div class="code">04</div><div class="name">VS Code</div></div>
+      <div class="stack-item"><div class="code">05</div><div class="name">Git &amp; GitHub</div></div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="sec-label"><span class="line"></span>PERIOD IV — CONTACT</div>
+    <div class="foot-grid">
+      <div class="foot-title">Let's connect.</div>
+      <div class="foot-links">
+        <a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="mailto:youremail@example.com">Email ↗</a>
+        <a href="https://linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </div>
+    <div class="foot-copy">© 2026 S. Narmadha Devi · B.Tech IT · Sree Sakthi Engineering College · Built for academic portfolio purposes.</div>
+  </footer>
+
+</main>
+</body>
+</html>
